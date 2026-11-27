@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MYRA WEARS | Contemporary Fashion Boutique Lagos</title>
+  <meta name="description" content="Discover Myra Wears — contemporary fashion boutique tailored with elegance, washed silks, and structured co-ords. Style That Speaks. Confidence That Stays.">
+
+  <!-- Google Fonts: Playfair Display (Editorial Serif) & Plus Jakarta Sans (Modern UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'warm-ivory': '#F8F3ED',
+            'dusty-rose': '#D9A6A7',
+            'sage-green': '#A9B5A0',
+            'berry-plum': '#684354',
+            'deep-charcoal': '#302A2B'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          animation: {
+            fadeIn: 'fadeIn 0.25s ease-out forwards',
+            slideLeft: 'slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            slideIn: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' }
+            },
+            slideLeft: {
+              '0%': { transform: 'translateX(100%)' },
+              '100%': { transform: 'translateX(0)' }
+            },
+            slideIn: {
+              '0%': { transform: 'translateY(1rem)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Base Styles & Pre-mount Styling -->
+  <style>
+    body {
+      background-color: #F8F3ED;
+      color: #302A2B;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Luxury Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F3ED;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #A9B5A0;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #684354;
+    }
+
+    img {
+      content-visibility: auto;
+    }
+  </style>
+
+  <!-- React 18 & ReactDOM 18 from cdnjs (Ultra-reliable high-speed CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+
+  <!-- Babel Standalone for in-memory JSX compilation (No external XHR fetch) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+</head>
+<body class="bg-warm-ivory text-deep-charcoal font-sans">
+
+  <!-- React Mount Point with Elegant Initial Placeholder -->
+  <div id="root">
+    <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #F8F3ED; color: #684354; font-family: 'Playfair Display', serif; text-align: center; padding: 20px;">
+      <h1 style="font-size: 2.4rem; letter-spacing: 0.25em; font-weight: 700; margin-bottom: 6px;">MYRA WEARS</h1>
+      <p style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: #302A2B; opacity: 0.7;">
+        Lagos &bull; Contemporary Atelier &bull; Loading Collection...
+      </p>
+    </div>
+  </div>
+
+  <!-- Product Catalog Data -->
+  <script src="products.js"></script>
+
+  <!-- Inline React Application: 100% immune to file:// CORS restrictions -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // Helper: Format Price in Nigerian Naira (₦)
+    const formatNaira = (amount) => {
+      return "₦" + amount.toLocaleString("en-NG");
+    };
+
+    // =============================================================================
+    // MAIN APP COMPONENT
+    // =============================================================================
+    function MyraWearsApp() {
+      const [currentView, setCurrentView] = useState("home");
+      const [selectedProduct, setSelectedProduct] = useState(null);
+      const [isCartOpen, setIsCartOpen] = useState(false);
+      const [isSearchOpen, setIsSearchOpen] = useState(false);
+      const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+      const [cart, setCart] = useState([]);
+      const [wishlist, setWishlist] = useState([]);
+      const [couponCode, setCouponCode] = useState("");
+      const [discountPercent, setDiscountPercent] = useState(0);
+      const [toastMessage, setToastMessage] = useState(null);
+
+      const [searchQuery, setSearchQuery] = useState("");
+      const [selectedCategory, setSelectedCategory] = useState("All");
+      const [selectedSize, setSelectedSize] = useState("All");
+      const [sortBy, setSortBy] = useState("newest");
+      const [priceRange, setPriceRange] = useState(120000);
+
+      const [selectedStateFee, setSelectedStateFee] = useState(
+        window.MYRA_DELIVERY_CONFIG ? window.MYRA_DELIVERY_CONFIG.regions[0] : { state: "Lagos", fee: 3500 }
+      );
+      const [orderComplete, setOrderComplete] = useState(null);
+
+      const showToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3200);
+      };
+
+      const addToCart = (product, size, color, quantity = 1) => {
+        const chosenSize = size || product.sizes[0];
+        const chosenColor = color || (product.colors && product.colors[0] ? product.colors[0].name : "Default");
+
+        setCart((prevCart) => {
+          const existingIndex = prevCart.findIndex(
+            (item) => item.id === product.id && item.selectedSize === chosenSize && item.selectedColor === chosenColor
+          );
+
+          if (existingIndex > -1) {
+            const updated = [...prevCart];
+            updated[existingIndex].quantity += quantity;
+            return updated;
+          } else {
+            return [
+              ...prevCart,
+              {
+                ...product,
+                selectedSize: chosenSize,
+                selectedColor: chosenColor,
+                quantity: quantity
+              }
+            ];
+          }
+        });
+
+        showToast(`Added ${product.name} (${chosenSize}) to your bag.`);
+      };
+
+      const updateCartQty = (index, delta) => {
+        setCart((prev) => {
+          const updated = [...prev];
+          updated[index].quantity += delta;
+          if (updated[index].quantity <= 0) {
+            return updated.filter((_, i) => i !== index);
+          }
+          return updated;
+        });
+      };
+
+      const removeFromCart = (index) => {
+        setCart((prev) => prev.filter((_, i) => i !== index));
+        showToast("Item removed from your bag.");
+      };
+
+      const toggleWishlist = (productId, e) => {
+        if (e) e.stopPropagation();
+        setWishlist((prev) => {
+          if (prev.includes(productId)) {
+            showToast("Removed from wishlist.");
+            return prev.filter((id) => id !== productId);
+          } else {
+            showToast("Saved to your wishlist.");
+            return [...prev, productId];
+          }
+        });
+      };
+
+      const cartSubtotal = useMemo(() => {
+        return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      }, [cart]);
+
+      const discountAmount = useMemo(() => {
+        return Math.round(cartSubtotal * (discountPercent / 100));
+      }, [cartSubtotal, discountPercent]);
+
+      const deliveryFee = useMemo(() => {
+        const threshold = window.MYRA_DELIVERY_CONFIG ? window.MYRA_DELIVERY_CONFIG.freeDeliveryThreshold : 150000;
+        if (cartSubtotal >= threshold || cart.length === 0) {
+          return 0;
+        }
+        return selectedStateFee ? selectedStateFee.fee : 3500;
+      }, [cartSubtotal, cart.length, selectedStateFee]);
+
+      const cartTotal = useMemo(() => {
+        return cartSubtotal - discountAmount + (currentView === "checkout" ? deliveryFee : 0);
+      }, [cartSubtotal, discountAmount, deliveryFee, currentView]);
+
+      const totalCartCount = useMemo(() => {
+        return cart.reduce((sum, item) => sum + item.quantity, 0);
+      }, [cart]);
+
+      const applyCoupon = () => {
+        const code = couponCode.trim().toUpperCase();
+        if (code === "MYRA10" || code === "WELCOME10") {
+          setDiscountPercent(10);
+          showToast("10% Atelier discount applied successfully!");
+        } else if (code === "MYRA15") {
+          setDiscountPercent(15);
+          showToast("15% VIP discount applied!");
+        } else {
+          showToast("Invalid promo code. Try 'MYRA10'");
+        }
+      };
+
+      const filteredProducts = useMemo(() => {
+        const items = window.MYRA_PRODUCTS || [];
+        return items.filter((product) => {
+          const matchCat = selectedCategory === "All" || product.category === selectedCategory;
+          const matchSize = selectedSize === "All" || product.sizes.includes(selectedSize);
+          const matchPrice = product.price <= priceRange;
+          const matchSearch =
+            !searchQuery ||
+            product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            product.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+          return matchCat && matchSize && matchPrice && matchSearch;
+        }).sort((a, b) => {
+          if (sortBy === "price-low") return a.price - b.price;
+          if (sortBy === "price-high") return b.price - a.price;
+          if (sortBy === "rating") return b.rating - a.rating;
+          return 0;
+        });
+      }, [selectedCategory, selectedSize, priceRange, searchQuery, sortBy]);
+
+      const navigateToCategory = (catName) => {
+        setSelectedCategory(catName);
+        setCurrentView("shop");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      return (
+        <div className="min-h-screen bg-warm-ivory text-deep-charcoal font-sans antialiased flex flex-col selection:bg-dusty-rose selection:text-white">
+          {/* Top Marquee */}
+          <div className="bg-berry-plum text-warm-ivory text-xs tracking-widest uppercase py-2.5 px-4 text-center border-b border-berry-plum/20">
+            <div className="flex items-center justify-center gap-6 overflow-hidden">
+              <span>COMPLIMENTARY LAGOS DELIVERY OVER ₦150,000</span>
+              <span className="hidden md:inline">•</span>
+              <span className="hidden md:inline">USE CODE 'MYRA10' FOR 10% OFF YOUR FIRST ORDER</span>
+              <span className="hidden md:inline">•</span>
+              <span className="hidden md:inline">WORLDWIDE EXPRESS DELIVERY VIA DHL</span>
+            </div>
+          </div>
+
+          {/* Navigation Bar */}
+          <header className="sticky top-0 z-40 bg-warm-ivory/95 backdrop-blur-md border-b border-deep-charcoal/10 transition-all">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+              
+              {/* Mobile Menu Toggle */}
+              <div className="flex items-center lg:hidden">
+                <button
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  className="p-2 text-deep-charcoal hover:text-berry-plum focus:outline-none"
+                  aria-label="Toggle menu"
+                >
+                  <i className={`fa-solid ${isMobileMenuOpen ? "fa-xmark" : "fa-bars-staggered"} text-xl`}></i>
+                </button>
+              </div>
+
+              {/* Desktop Nav Links Left */}
+              <nav className="hidden lg:flex items-center space-x-8">
+                <button
+                  onClick={() => { setCurrentView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  className={`text-xs uppercase tracking-widest font-medium transition-colors hover:text-berry-plum ${currentView === "home" ? "text-berry-plum font-semibold border-b border-berry-plum pb-0.5" : "text-deep-charcoal/80"}`}
+                >
+                  Home
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); setSelectedCategory("All"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  className={`text-xs uppercase tracking-widest font-medium transition-colors hover:text-berry-plum ${currentView === "shop" && selectedCategory === "All" ? "text-berry-plum font-semibold border-b border-berry-plum pb-0.5" : "text-deep-charcoal/80"}`}
+                >
+                  Shop
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); setSelectedCategory("All"); setSearchQuery(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  className="text-xs uppercase tracking-widest font-medium text-deep-charcoal/80 hover:text-berry-plum transition-colors"
+                >
+                  New Arrivals
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                  className="text-xs uppercase tracking-widest font-medium text-deep-charcoal/80 hover:text-berry-plum transition-colors"
+                >
+                  Collections
+                </button>
+              </nav>
+
+              {/* Brand Logo */}
+              <div className="flex flex-col items-center cursor-pointer" onClick={() => { setCurrentView("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                <span className="font-serif text-2xl sm:text-3xl tracking-[0.2em] uppercase font-bold text-berry-plum">
+                  MYRA WEARS
+                </span>
+                <span className="text-[9px] uppercase tracking-[0.35em] text-deep-charcoal/60 -mt-1 font-sans">
+                  Lagos &bull; Contemporary Atelier
+                </span>
+              </div>
+
+              {/* Actions Right */}
+              <div className="flex items-center space-x-6">
+                <nav className="hidden lg:flex items-center space-x-8 mr-4">
+                  <button
+                    onClick={() => { setCurrentView("about"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                    className={`text-xs uppercase tracking-widest font-medium transition-colors hover:text-berry-plum ${currentView === "about" ? "text-berry-plum font-semibold border-b border-berry-plum pb-0.5" : "text-deep-charcoal/80"}`}
+                  >
+                    About Us
+                  </button>
+                  <button
+                    onClick={() => { setCurrentView("contact"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                    className={`text-xs uppercase tracking-widest font-medium transition-colors hover:text-berry-plum ${currentView === "contact" ? "text-berry-plum font-semibold border-b border-berry-plum pb-0.5" : "text-deep-charcoal/80"}`}
+                  >
+                    Contact
+                  </button>
+                </nav>
+
+                <button
+                  onClick={() => {
+                    if (currentView !== "shop") setCurrentView("shop");
+                    setIsSearchOpen(!isSearchOpen);
+                  }}
+                  className="p-2 text-deep-charcoal hover:text-berry-plum transition-colors"
+                  title="Search collection"
+                >
+                  <i className="fa-solid fa-magnifying-glass text-lg"></i>
+                </button>
+
+                <button
+                  onClick={() => setIsCartOpen(true)}
+                  className="p-2 text-deep-charcoal hover:text-berry-plum transition-colors relative"
+                  title="Shopping Bag"
+                >
+                  <i className="fa-solid fa-bag-shopping text-xl"></i>
+                  {totalCartCount > 0 && (
+                    <span className="absolute top-0 right-0 bg-berry-plum text-warm-ivory text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                      {totalCartCount}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Live Search Bar */}
+            {isSearchOpen && (
+              <div className="border-t border-deep-charcoal/10 bg-warm-ivory p-4 shadow-sm animate-fadeIn">
+                <div className="max-w-3xl mx-auto flex items-center gap-3">
+                  <i className="fa-solid fa-magnifying-glass text-deep-charcoal/40"></i>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by dress, trousers, sets, fabric or silhouette..."
+                    className="w-full bg-transparent border-b border-deep-charcoal/20 focus:border-berry-plum py-2 text-sm text-deep-charcoal focus:outline-none"
+                    autoFocus
+                  />
+                  {searchQuery && (
+                    <button onClick={() => setSearchQuery("")} className="text-xs text-deep-charcoal/50 hover:text-deep-charcoal">
+                      Clear
+                    </button>
+                  )}
+                  <button onClick={() => setIsSearchOpen(false)} className="text-sm font-medium text-berry-plum ml-2">
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Drawer */}
+            {isMobileMenuOpen && (
+              <div className="lg:hidden border-t border-deep-charcoal/10 bg-warm-ivory px-6 py-6 space-y-4">
+                <button
+                  onClick={() => { setCurrentView("home"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2 border-b border-deep-charcoal/5"
+                >
+                  Home
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); setSelectedCategory("All"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2 border-b border-deep-charcoal/5"
+                >
+                  Shop All
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); setSelectedCategory("Dresses"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2 border-b border-deep-charcoal/5 text-deep-charcoal/70"
+                >
+                  Dresses
+                </button>
+                <button
+                  onClick={() => { setCurrentView("shop"); setSelectedCategory("Two-Piece Sets"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2 border-b border-deep-charcoal/5 text-deep-charcoal/70"
+                >
+                  Two-Piece Sets
+                </button>
+                <button
+                  onClick={() => { setCurrentView("about"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2 border-b border-deep-charcoal/5"
+                >
+                  About Myra Wears
+                </button>
+                <button
+                  onClick={() => { setCurrentView("contact"); setIsMobileMenuOpen(false); }}
+                  className="block w-full text-left text-sm uppercase tracking-widest font-medium py-2"
+                >
+                  Contact & Concierge
+                </button>
+              </div>
+            )}
+          </header>
+
+          {/* Main Switching Views */}
+          <main className="flex-1">
+            {currentView === "home" && (
+              <HomePage
+                onShopNow={() => { setCurrentView("shop"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                onSelectCategory={navigateToCategory}
+                onSelectProduct={(p) => setSelectedProduct(p)}
+                onAddToCart={addToCart}
+                wishlist={wishlist}
+                onToggleWishlist={toggleWishlist}
+              />
+            )}
+
+            {currentView === "shop" && (
+              <ShopPage
+                products={filteredProducts}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                selectedSize={selectedSize}
+                setSelectedSize={setSelectedSize}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                priceRange={priceRange}
+                setPriceRange={setPriceRange}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                onSelectProduct={(p) => setSelectedProduct(p)}
+                onAddToCart={addToCart}
+                wishlist={wishlist}
+                onToggleWishlist={toggleWishlist}
+              />
+            )}
+
+            {currentView === "about" && (
+              <AboutPage onShopNow={() => setCurrentView("shop")} />
+            )}
+
+            {currentView === "contact" && (
+              <ContactPage showToast={showToast} />
+            )}
+
+            {currentView === "checkout" && (
+              <CheckoutPage
+                cart={cart}
+                cartSubtotal={cartSubtotal}
+                discountAmount={discountAmount}
+                deliveryFee={deliveryFee}
+                cartTotal={cartTotal}
+                selectedStateFee={selectedStateFee}
+                setSelectedStateFee={setSelectedStateFee}
+                onOrderComplete={(orderData) => {
+                  setOrderComplete(orderData);
+                  setCart([]);
+                }}
+                orderComplete={orderComplete}
+                onReturnToShop={() => {
+                  setOrderComplete(null);
+                  setCurrentView("shop");
+                }}
+              />
+            )}
+          </main>
+
+          {/* Footer */}
+          <Footer onNavigate={(view) => { setCurrentView(view); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
+
+          {/* Slide-Over Shopping Bag Drawer */}
+          {isCartOpen && (
+            <CartDrawer
+              cart={cart}
+              onClose={() => setIsCartOpen(false)}
+              onUpdateQty={updateCartQty}
+              onRemove={removeFromCart}
+              cartSubtotal={cartSubtotal}
+              discountAmount={discountAmount}
+              cartTotal={cartTotal}
+              couponCode={couponCode}
+              setCouponCode={setCouponCode}
+              onApplyCoupon={applyCoupon}
+              onProceedToCheckout={() => {
+                setIsCartOpen(false);
+                setCurrentView("checkout");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          )}
+
+          {/* Product Detail Modal */}
+          {selectedProduct && (
+            <ProductDetailModal
+              product={selectedProduct}
+              onClose={() => setSelectedProduct(null)}
+              onAddToCart={addToCart}
+              isWishlisted={wishlist.includes(selectedProduct.id)}
+              onToggleWishlist={(e) => toggleWishlist(selectedProduct.id, e)}
+              onSelectRelated={(p) => setSelectedProduct(p)}
+            />
+          )}
+
+          {/* Toast Notification */}
+          {toastMessage && (
+            <div className="fixed bottom-6 right-6 z-50 bg-berry-plum text-warm-ivory px-5 py-3 rounded-sm shadow-xl flex items-center gap-3 border-l-4 border-dusty-rose animate-slideIn">
+              <i className="fa-solid fa-check text-dusty-rose text-sm"></i>
+              <span className="text-xs uppercase tracking-wider font-medium">{toastMessage}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // HOMEPAGE VIEW COMPONENT
+    // =============================================================================
+    function HomePage({ onShopNow, onSelectCategory, onSelectProduct, onAddToCart, wishlist, onToggleWishlist }) {
+      const products = window.MYRA_PRODUCTS || [];
+      const newArrivals = products.slice(0, 4);
+
+      return (
+        <div>
+          {/* Hero Section */}
+          <section className="relative min-h-[82vh] flex items-center bg-warm-ivory border-b border-deep-charcoal/10 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              
+              <div className="lg:col-span-7 space-y-6 lg:pr-8">
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-dusty-rose/20 text-berry-plum text-[11px] font-semibold uppercase tracking-[0.2em] rounded-sm">
+                  <span className="w-1.5 h-1.5 rounded-full bg-berry-plum"></span>
+                  The Atelier Collection &bull; 2026
+                </div>
+                
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.12] text-deep-charcoal font-semibold">
+                  Style That Speaks. <br />
+                  <span className="italic font-normal text-berry-plum">Confidence That Stays.</span>
+                </h1>
+
+                <p className="text-base sm:text-lg text-deep-charcoal/70 max-w-xl font-light leading-relaxed">
+                  Designed for the modern woman who embraces refined craftsmanship, effortless confidence, and timeless elegance. Tailored in Lagos with conscious, breathable fabrics.
+                </p>
+
+                <div className="pt-4 flex flex-wrap gap-4 items-center">
+                  <button
+                    onClick={onShopNow}
+                    className="bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory px-8 py-4 text-xs uppercase tracking-[0.18em] font-semibold transition-all shadow-md hover:shadow-lg flex items-center gap-3 rounded-sm group"
+                  >
+                    <span>Shop The Collection</span>
+                    <i className="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+                  </button>
+
+                  <button
+                    onClick={() => onSelectCategory("Two-Piece Sets")}
+                    className="border border-deep-charcoal/30 hover:border-berry-plum hover:text-berry-plum text-deep-charcoal px-7 py-4 text-xs uppercase tracking-[0.18em] font-medium transition-colors rounded-sm"
+                  >
+                    Explore Co-ords
+                  </button>
+                </div>
+
+                <div className="pt-8 border-t border-deep-charcoal/10 grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="font-serif text-xl text-deep-charcoal font-medium">100%</p>
+                    <p className="text-[10px] uppercase tracking-wider text-deep-charcoal/60 mt-0.5">Ethical Craft</p>
+                  </div>
+                  <div>
+                    <p className="font-serif text-xl text-deep-charcoal font-medium">Lagos &amp; Global</p>
+                    <p className="text-[10px] uppercase tracking-wider text-deep-charcoal/60 mt-0.5">Express Dispatch</p>
+                  </div>
+                  <div>
+                    <p className="font-serif text-xl text-deep-charcoal font-medium">Bespoke Fit</p>
+                    <p className="text-[10px] uppercase tracking-wider text-deep-charcoal/60 mt-0.5">UK 8 - 18 Available</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 relative">
+                <div className="relative mx-auto max-w-md lg:max-w-none">
+                  <div className="aspect-[3/4] rounded-sm overflow-hidden shadow-2xl border-4 border-warm-ivory">
+                    <img
+                      src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1100&q=85"
+                      alt="Myra Wears Editorial Campaign"
+                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="absolute -bottom-6 -left-6 bg-warm-ivory p-4 shadow-xl border border-deep-charcoal/10 rounded-sm max-w-[210px] hidden sm:block">
+                    <span className="text-[9px] uppercase tracking-widest text-dusty-rose font-bold block mb-1">
+                      Featured Piece
+                    </span>
+                    <p className="font-serif text-sm font-semibold text-deep-charcoal line-clamp-1">
+                      Amina Silk Maxi
+                    </p>
+                    <p className="text-xs font-semibold text-berry-plum mt-0.5">
+                      ₦68,500
+                    </p>
+                  </div>
+
+                  <div className="absolute -top-4 -right-4 bg-sage-green text-warm-ivory text-[10px] uppercase font-bold tracking-widest py-1.5 px-3 rounded-sm shadow-md">
+                    Harmattan / Resort '26
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Featured Categories */}
+          <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row justify-between items-baseline mb-12 border-b border-deep-charcoal/10 pb-4">
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+                  Curated Departments
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl text-deep-charcoal mt-1">
+                  Featured Categories
+                </h2>
+              </div>
+              <button
+                onClick={onShopNow}
+                className="text-xs uppercase tracking-widest font-semibold text-berry-plum hover:underline mt-4 sm:mt-0 flex items-center gap-2"
+              >
+                <span>View All Wears</span>
+                <i className="fa-solid fa-arrow-right text-[10px]"></i>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+              {(window.MYRA_CATEGORIES || []).map((cat, idx) => (
+                <div
+                  key={idx}
+                  onClick={() => onSelectCategory(cat.name)}
+                  className="group cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-[4/5] rounded-sm overflow-hidden bg-deep-charcoal/5 relative mb-3 border border-deep-charcoal/5">
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-108"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-deep-charcoal/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                      <span className="text-[10px] uppercase tracking-wider text-warm-ivory font-semibold">
+                        Shop {cat.name} &rarr;
+                      </span>
+                    </div>
+                  </div>
+                  <h3 className="font-serif text-base font-semibold text-deep-charcoal group-hover:text-berry-plum transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-[11px] text-deep-charcoal/60 font-light">
+                    {cat.count}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* New Arrivals */}
+          <section className="py-20 bg-warm-ivory border-t border-b border-deep-charcoal/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col sm:flex-row justify-between items-baseline mb-12">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+                    Just Unveiled
+                  </span>
+                  <h2 className="font-serif text-3xl sm:text-4xl text-deep-charcoal mt-1">
+                    New Arrivals
+                  </h2>
+                </div>
+                <p className="text-sm text-deep-charcoal/70 max-w-md mt-2 sm:mt-0 font-light">
+                  Limited run drops crafted in our boutique atelier. Each silhouette is hand-finished with meticulous precision.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {newArrivals.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onSelect={() => onSelectProduct(product)}
+                    onAddToCart={(size) => onAddToCart(product, size)}
+                    isWishlisted={wishlist.includes(product.id)}
+                    onToggleWishlist={(e) => onToggleWishlist(product.id, e)}
+                  />
+                ))}
+              </div>
+
+              <div className="text-center mt-12">
+                <button
+                  onClick={onShopNow}
+                  className="border border-deep-charcoal hover:bg-berry-plum hover:border-berry-plum hover:text-warm-ivory text-deep-charcoal px-8 py-3.5 text-xs uppercase tracking-[0.18em] font-semibold transition-all rounded-sm"
+                >
+                  Browse Complete Catalog
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Editorial Spotlight Capsule */}
+          <section className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-sage-green/15 rounded-sm p-8 lg:p-14 border border-sage-green/30 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-6 space-y-6">
+                <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-bold">
+                  Editorial Spotlight
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl text-deep-charcoal leading-tight">
+                  The Harmattan &amp; Lagos Dusk Collection
+                </h2>
+                <p className="text-sm sm:text-base text-deep-charcoal/80 font-light leading-relaxed">
+                  Warm terracotta sunsets, golden sea-breezes, and evening galas along Victoria Island. This capsule highlights breathable washed linen sets, fluid cowl silk dresses, and impeccably contoured waistlines designed to transition from boardroom elegance to rooftop soirees.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                  <button
+                    onClick={() => onSelectCategory("Two-Piece Sets")}
+                    className="bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-semibold transition-colors rounded-sm"
+                  >
+                    Shop The Capsule
+                  </button>
+                  <button
+                    onClick={() => onSelectCategory("Dresses")}
+                    className="bg-transparent border border-deep-charcoal/30 hover:border-berry-plum text-deep-charcoal hover:text-berry-plum px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-sm"
+                  >
+                    Explore Silk Slips
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+                <div className="aspect-[3/4] rounded-sm overflow-hidden shadow-md">
+                  <img
+                    src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80"
+                    alt="Zaria Linen Set Editorial"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[3/4] rounded-sm overflow-hidden shadow-md mt-6">
+                  <img
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80"
+                    alt="Halima Blazer Editorial"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Brand Story */}
+          <section className="py-20 border-t border-deep-charcoal/10 bg-warm-ivory">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+              <span className="text-[11px] uppercase tracking-[0.3em] text-berry-plum font-semibold">
+                Our Heritage &bull; Lagos
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl text-deep-charcoal font-semibold">
+                The Myra Wears Story
+              </h2>
+              <p className="text-base sm:text-lg text-deep-charcoal/80 font-light leading-relaxed">
+                Founded with an unwavering commitment to refined aesthetics and feminine empowerment, <strong>Myra Wears</strong> bridges contemporary African cosmopolitan energy with timeless tailoring. We believe that true luxury lies in how a garment makes you stand taller, speak clearer, and move through the world with unshakeable poise.
+              </p>
+              <div className="pt-2">
+                <span className="font-serif italic text-lg text-berry-plum">
+                  — Designed with intentionality, tailored for longevity.
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Newsletter */}
+          <section className="py-20 bg-deep-charcoal text-warm-ivory border-t border-deep-charcoal/20">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+              <span className="text-[11px] uppercase tracking-[0.25em] text-dusty-rose font-bold">
+                The Atelier Circle
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl text-warm-ivory font-medium">
+                Be First to Know
+              </h2>
+              <p className="text-sm text-warm-ivory/70 font-light max-w-lg mx-auto">
+                Subscribe to receive private preview access to our seasonal capsule releases, bespoke fittings in Lagos, and 10% off your initial order.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  alert("Thank you for subscribing to Myra Wears Atelier Circle! Your discount code is WELCOME10.");
+                }}
+                className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2"
+              >
+                <input
+                  type="email"
+                  required
+                  placeholder="Enter your email address..."
+                  className="flex-1 px-4 py-3 bg-warm-ivory/10 border border-warm-ivory/20 rounded-sm text-warm-ivory text-sm placeholder:text-warm-ivory/40 focus:outline-none focus:border-dusty-rose"
+                />
+                <button
+                  type="submit"
+                  className="bg-dusty-rose hover:bg-dusty-rose/90 text-deep-charcoal font-semibold px-6 py-3 text-xs uppercase tracking-widest rounded-sm transition-colors whitespace-nowrap"
+                >
+                  Subscribe
+                </button>
+              </form>
+              <p className="text-[11px] text-warm-ivory/40">
+                We respect your privacy. Unsubscribe at any time.
+              </p>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // SHOPPING CATALOGUE PAGE COMPONENT
+    // =============================================================================
+    function ShopPage({
+      products,
+      selectedCategory,
+      setSelectedCategory,
+      selectedSize,
+      setSelectedSize,
+      sortBy,
+      setSortBy,
+      priceRange,
+      setPriceRange,
+      searchQuery,
+      setSearchQuery,
+      onSelectProduct,
+      onAddToCart,
+      wishlist,
+      onToggleWishlist
+    }) {
+      const categories = ["All", "Dresses", "Tops", "Trousers", "Two-Piece Sets", "Skirts", "Accessories"];
+      const sizes = ["All", "UK 8", "UK 10", "UK 12", "UK 14", "UK 16", "One Size"];
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="border-b border-deep-charcoal/10 pb-8 mb-10">
+            <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+              Complete Collection
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-deep-charcoal mt-1">
+              {selectedCategory === "All" ? "Shop All Wears" : selectedCategory}
+            </h1>
+            <p className="text-sm text-deep-charcoal/70 font-light mt-2 max-w-2xl">
+              Explore refined silhouettes designed with timeless elegance and tailored from the finest natural fibers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+            {/* Filter Sidebar */}
+            <aside className="lg:col-span-1 space-y-8">
+              {searchQuery && (
+                <div className="p-3 bg-dusty-rose/20 rounded-sm flex items-center justify-between text-xs">
+                  <span>Searching: <strong>"{searchQuery}"</strong></span>
+                  <button onClick={() => setSearchQuery("")} className="text-berry-plum font-bold hover:underline">
+                    Clear
+                  </button>
+                </div>
+              )}
+
+              <div>
+                <h3 className="font-serif text-sm uppercase tracking-wider font-semibold text-deep-charcoal mb-4 pb-2 border-b border-deep-charcoal/10">
+                  Categories
+                </h3>
+                <div className="space-y-2">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`block w-full text-left text-xs uppercase tracking-wider py-1.5 transition-colors ${selectedCategory === cat ? "text-berry-plum font-bold" : "text-deep-charcoal/70 hover:text-deep-charcoal"}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-serif text-sm uppercase tracking-wider font-semibold text-deep-charcoal mb-4 pb-2 border-b border-deep-charcoal/10">
+                  Size (UK Sizing)
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {sizes.map((sz) => (
+                    <button
+                      key={sz}
+                      onClick={() => setSelectedSize(sz)}
+                      className={`px-3 py-1.5 text-xs uppercase font-medium rounded-sm border transition-colors ${selectedSize === sz ? "bg-berry-plum text-warm-ivory border-berry-plum" : "bg-transparent text-deep-charcoal border-deep-charcoal/20 hover:border-deep-charcoal"}`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-4 pb-2 border-b border-deep-charcoal/10">
+                  <h3 className="font-serif text-sm uppercase tracking-wider font-semibold text-deep-charcoal">
+                    Max Price
+                  </h3>
+                  <span className="text-xs font-semibold text-berry-plum">{formatNaira(priceRange)}</span>
+                </div>
+                <input
+                  type="range"
+                  min="20000"
+                  max="120000"
+                  step="5000"
+                  value={priceRange}
+                  onChange={(e) => setPriceRange(Number(e.target.value))}
+                  className="w-full accent-berry-plum cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-deep-charcoal/50 mt-1">
+                  <span>₦20,000</span>
+                  <span>₦120,000</span>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSelectedSize("All");
+                  setPriceRange(120000);
+                  setSearchQuery("");
+                }}
+                className="w-full py-2.5 text-xs uppercase tracking-wider text-deep-charcoal/60 hover:text-berry-plum border border-deep-charcoal/20 hover:border-berry-plum transition-colors rounded-sm"
+              >
+                Reset All Filters
+              </button>
+            </aside>
+
+            {/* Product Grid Area */}
+            <section className="lg:col-span-3">
+              <div className="flex flex-col sm:flex-row justify-between items-center mb-8 pb-4 border-b border-deep-charcoal/10 gap-4">
+                <span className="text-xs text-deep-charcoal/60 uppercase tracking-wider">
+                  Showing <strong>{products.length}</strong> Wears
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <label htmlFor="sortSelect" className="text-xs uppercase tracking-wider text-deep-charcoal/70">
+                    Sort By:
+                  </label>
+                  <select
+                    id="sortSelect"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="bg-warm-ivory border border-deep-charcoal/20 text-xs py-1.5 px-3 rounded-sm text-deep-charcoal focus:outline-none focus:border-berry-plum"
+                  >
+                    <option value="newest">Newest Releases</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                  </select>
+                </div>
+              </div>
+
+              {products.length === 0 ? (
+                <div className="py-20 text-center bg-white/50 rounded-sm border border-deep-charcoal/10 p-8">
+                  <i className="fa-solid fa-shirt text-4xl text-deep-charcoal/20 mb-4"></i>
+                  <h3 className="font-serif text-xl font-medium text-deep-charcoal">No Silhouettes Match Your Selection</h3>
+                  <p className="text-xs text-deep-charcoal/60 mt-2 max-w-sm mx-auto">
+                    Try widening your price range or clearing your size and search filters to explore available inventory.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      setSelectedSize("All");
+                      setPriceRange(120000);
+                      setSearchQuery("");
+                    }}
+                    className="mt-6 bg-berry-plum text-warm-ivory px-6 py-2.5 text-xs uppercase tracking-widest font-semibold rounded-sm"
+                  >
+                    Clear All Filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onSelect={() => onSelectProduct(product)}
+                      onAddToCart={(size) => onAddToCart(product, size)}
+                      isWishlisted={wishlist.includes(product.id)}
+                      onToggleWishlist={(e) => onToggleWishlist(product.id, e)}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // PRODUCT CARD COMPONENT
+    // =============================================================================
+    function ProductCard({ product, onSelect, onAddToCart, isWishlisted, onToggleWishlist }) {
+      const [isHovered, setIsHovered] = useState(false);
+
+      return (
+        <div
+          className="group flex flex-col bg-warm-ivory transition-all duration-300"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          <div className="relative aspect-[3/4] overflow-hidden bg-deep-charcoal/5 rounded-sm border border-deep-charcoal/5 cursor-pointer" onClick={onSelect}>
+            <img
+              src={isHovered && product.images[1] ? product.images[1] : product.images[0]}
+              alt={product.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+
+            <div className="absolute top-3 left-3 flex flex-col gap-1">
+              {product.badge && (
+                <span className="bg-berry-plum text-warm-ivory text-[9px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-sm shadow-sm">
+                  {product.badge}
+                </span>
+              )}
+              {product.availability === "Only 3 Left" && (
+                <span className="bg-dusty-rose text-deep-charcoal text-[9px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-sm shadow-sm">
+                  Low Stock
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={onToggleWishlist}
+              className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors shadow-sm ${isWishlisted ? "bg-berry-plum text-warm-ivory" : "bg-warm-ivory/90 text-deep-charcoal hover:text-berry-plum"}`}
+              title="Save to Wishlist"
+            >
+              <i className={`${isWishlisted ? "fa-solid" : "fa-regular"} fa-heart text-xs`}></i>
+            </button>
+
+            <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                onClick={onSelect}
+                className="w-full bg-warm-ivory/95 hover:bg-berry-plum hover:text-warm-ivory text-deep-charcoal text-[11px] uppercase tracking-widest font-semibold py-2.5 rounded-sm shadow-md transition-colors"
+              >
+                Quick View
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-3 pb-2 flex-1 flex flex-col">
+            <div className="flex items-center justify-between text-[11px] text-deep-charcoal/60 uppercase tracking-wider mb-1">
+              <span>{product.category}</span>
+              <span>{product.availability}</span>
+            </div>
+
+            <h3
+              onClick={onSelect}
+              className="font-serif text-base font-semibold text-deep-charcoal hover:text-berry-plum transition-colors cursor-pointer line-clamp-1 mb-1"
+            >
+              {product.name}
+            </h3>
+
+            <div className="flex flex-wrap gap-1 my-1">
+              {product.sizes.slice(0, 4).map((s) => (
+                <span key={s} className="text-[10px] text-deep-charcoal/50 bg-deep-charcoal/5 px-1.5 py-0.5 rounded-sm">
+                  {s}
+                </span>
+              ))}
+              {product.sizes.length > 4 && (
+                <span className="text-[10px] text-deep-charcoal/40">+{product.sizes.length - 4}</span>
+              )}
+            </div>
+
+            <div className="mt-auto pt-2 flex items-baseline justify-between">
+              <div className="flex items-baseline gap-2">
+                <span className="font-serif text-base font-bold text-deep-charcoal">
+                  {formatNaira(product.price)}
+                </span>
+                <span className="text-xs text-deep-charcoal/40 line-through">
+                  {formatNaira(product.originalPrice)}
+                </span>
+              </div>
+
+              <button
+                onClick={() => onAddToCart()}
+                className="text-[11px] uppercase tracking-wider text-berry-plum hover:text-berry-plum/80 font-bold flex items-center gap-1"
+              >
+                <i className="fa-solid fa-plus text-[9px]"></i> Add
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // PRODUCT DETAIL MODAL COMPONENT
+    // =============================================================================
+    function ProductDetailModal({ product, onClose, onAddToCart, isWishlisted, onToggleWishlist, onSelectRelated }) {
+      const [activeImage, setActiveImage] = useState(product.images[0]);
+      const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+      const [selectedColor, setSelectedColor] = useState(product.colors[0] ? product.colors[0].name : "Default");
+      const [quantity, setQuantity] = useState(1);
+
+      const items = window.MYRA_PRODUCTS || [];
+      const relatedProducts = items.filter(
+        (p) => p.category === product.category && p.id !== product.id
+      ).slice(0, 3);
+
+      return (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-deep-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
+          <div className="relative bg-warm-ivory w-full max-w-4xl rounded-sm shadow-2xl overflow-hidden border border-deep-charcoal/15 my-8">
+            <button
+              onClick={onClose}
+              className="absolute top-4 right-4 z-10 w-9 h-9 bg-warm-ivory/90 hover:bg-berry-plum hover:text-warm-ivory text-deep-charcoal rounded-full flex items-center justify-center transition-colors shadow-sm"
+              aria-label="Close details"
+            >
+              <i className="fa-solid fa-xmark text-sm"></i>
+            </button>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 sm:p-10">
+              <div className="space-y-4">
+                <div className="aspect-[3/4] rounded-sm overflow-hidden bg-deep-charcoal/5 border border-deep-charcoal/10 shadow-inner">
+                  <img
+                    src={activeImage}
+                    alt={product.name}
+                    className="w-full h-full object-cover transition-all duration-300"
+                  />
+                </div>
+
+                <div className="flex gap-3 overflow-x-auto pb-1">
+                  {product.images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveImage(img)}
+                      className={`w-16 h-20 rounded-sm overflow-hidden flex-shrink-0 border-2 transition-all ${activeImage === img ? "border-berry-plum shadow-md" : "border-deep-charcoal/20 opacity-70 hover:opacity-100"}`}
+                    >
+                      <img src={img} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between space-y-6">
+                <div>
+                  <div className="flex items-center justify-between text-xs text-deep-charcoal/60 uppercase tracking-widest mb-1">
+                    <span>{product.category}</span>
+                    <span className="text-berry-plum font-semibold">{product.availability}</span>
+                  </div>
+
+                  <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-deep-charcoal">
+                    {product.name}
+                  </h2>
+
+                  <div className="flex items-baseline gap-3 my-2">
+                    <span className="font-serif text-2xl font-bold text-berry-plum">
+                      {formatNaira(product.price)}
+                    </span>
+                    <span className="text-sm text-deep-charcoal/40 line-through">
+                      {formatNaira(product.originalPrice)}
+                    </span>
+                    <span className="text-xs text-sage-green font-bold">
+                      Save {formatNaira(product.originalPrice - product.price)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-deep-charcoal/60 mb-4">
+                    <div className="flex text-amber-500">
+                      {"★".repeat(Math.round(product.rating))}
+                    </div>
+                    <span>({product.reviewsCount} customer reviews)</span>
+                  </div>
+
+                  <p className="text-sm text-deep-charcoal/80 font-light leading-relaxed mb-6">
+                    {product.description}
+                  </p>
+
+                  {product.colors && product.colors.length > 0 && (
+                    <div className="mb-4">
+                      <span className="text-xs uppercase tracking-wider font-semibold block mb-2 text-deep-charcoal">
+                        Selected Tone: <span className="font-normal text-berry-plum">{selectedColor}</span>
+                      </span>
+                      <div className="flex gap-2">
+                        {product.colors.map((c) => (
+                          <button
+                            key={c.name}
+                            onClick={() => setSelectedColor(c.name)}
+                            className={`w-7 h-7 rounded-full border-2 transition-transform ${selectedColor === c.name ? "border-deep-charcoal scale-110 shadow-sm" : "border-transparent opacity-80 hover:opacity-100"}`}
+                            style={{ backgroundColor: c.hex }}
+                            title={c.name}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mb-6">
+                    <div className="flex justify-between items-baseline mb-2">
+                      <span className="text-xs uppercase tracking-wider font-semibold text-deep-charcoal">
+                        Select Size (UK Standard):
+                      </span>
+                      <span className="text-[11px] text-berry-plum hover:underline cursor-pointer">
+                        Size Guide
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {product.sizes.map((sz) => (
+                        <button
+                          key={sz}
+                          onClick={() => setSelectedSize(sz)}
+                          className={`px-3.5 py-2 text-xs font-semibold rounded-sm border transition-all ${selectedSize === sz ? "bg-berry-plum text-warm-ivory border-berry-plum" : "bg-warm-ivory text-deep-charcoal border-deep-charcoal/20 hover:border-deep-charcoal"}`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 pt-2">
+                    <div className="flex items-center border border-deep-charcoal/20 rounded-sm bg-warm-ivory">
+                      <button
+                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                        className="px-3 py-2 text-sm text-deep-charcoal hover:bg-deep-charcoal/5"
+                      >
+                        -
+                      </button>
+                      <span className="px-3 py-2 text-xs font-bold text-deep-charcoal">{quantity}</span>
+                      <button
+                        onClick={() => setQuantity(quantity + 1)}
+                        className="px-3 py-2 text-sm text-deep-charcoal hover:bg-deep-charcoal/5"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        onAddToCart(product, selectedSize, selectedColor, quantity);
+                        onClose();
+                      }}
+                      className="flex-1 bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory text-xs uppercase tracking-[0.16em] font-semibold py-3.5 px-6 rounded-sm shadow-md transition-colors flex items-center justify-center gap-2"
+                    >
+                      <i className="fa-solid fa-bag-shopping text-sm"></i>
+                      <span>Add To Bag &bull; {formatNaira(product.price * quantity)}</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-deep-charcoal/10">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-deep-charcoal block mb-2">
+                      Tailoring &amp; Fabric Notes:
+                    </span>
+                    <ul className="text-xs text-deep-charcoal/70 space-y-1 list-disc list-inside font-light">
+                      {product.details.map((detail, idx) => (
+                        <li key={idx}>{detail}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {relatedProducts.length > 0 && (
+                  <div className="mt-8 pt-6 border-t border-deep-charcoal/10">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold text-deep-charcoal block mb-3">
+                      Pair With / Similar Silhouettes:
+                    </span>
+                    <div className="grid grid-cols-3 gap-3">
+                      {relatedProducts.map((rel) => (
+                        <div
+                          key={rel.id}
+                          onClick={() => onSelectRelated(rel)}
+                          className="cursor-pointer group text-center"
+                        >
+                          <div className="aspect-[3/4] rounded-sm overflow-hidden bg-deep-charcoal/5 mb-1">
+                            <img src={rel.images[0]} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          </div>
+                          <p className="text-[10px] font-serif font-semibold text-deep-charcoal line-clamp-1">{rel.name}</p>
+                          <p className="text-[9px] text-berry-plum font-bold">{formatNaira(rel.price)}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // CART DRAWER COMPONENT
+    // =============================================================================
+    function CartDrawer({
+      cart,
+      onClose,
+      onUpdateQty,
+      onRemove,
+      cartSubtotal,
+      discountAmount,
+      cartTotal,
+      couponCode,
+      setCouponCode,
+      onApplyCoupon,
+      onProceedToCheckout
+    }) {
+      const freeThreshold = window.MYRA_DELIVERY_CONFIG ? window.MYRA_DELIVERY_CONFIG.freeDeliveryThreshold : 150000;
+      const progressPercent = Math.min(100, Math.round((cartSubtotal / freeThreshold) * 100));
+
+      return (
+        <div className="fixed inset-0 z-50 overflow-hidden bg-deep-charcoal/60 backdrop-blur-sm flex justify-end animate-fadeIn">
+          <div className="w-full max-w-md bg-warm-ivory h-full shadow-2xl flex flex-col border-l border-deep-charcoal/10 animate-slideLeft">
+            <div className="p-5 border-b border-deep-charcoal/10 flex items-center justify-between bg-warm-ivory">
+              <div className="flex items-center gap-2">
+                <i className="fa-solid fa-bag-shopping text-berry-plum"></i>
+                <h2 className="font-serif text-lg font-semibold text-deep-charcoal">
+                  Shopping Bag ({cart.reduce((s, i) => s + i.quantity, 0)})
+                </h2>
+              </div>
+              <button onClick={onClose} className="p-2 text-deep-charcoal/60 hover:text-deep-charcoal">
+                <i className="fa-solid fa-xmark text-lg"></i>
+              </button>
+            </div>
+
+            <div className="bg-sage-green/15 px-5 py-3 border-b border-sage-green/20">
+              <div className="flex justify-between text-xs text-deep-charcoal font-medium mb-1.5">
+                <span>
+                  {cartSubtotal >= freeThreshold
+                    ? "✨ You have qualified for FREE Lagos Express Delivery!"
+                    : `Add ${formatNaira(freeThreshold - cartSubtotal)} more for FREE Delivery`}
+                </span>
+              </div>
+              <div className="w-full bg-deep-charcoal/10 h-1.5 rounded-full overflow-hidden">
+                <div
+                  className="bg-berry-plum h-full transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {cart.length === 0 ? (
+                <div className="py-20 text-center">
+                  <i className="fa-solid fa-bag-shopping text-4xl text-deep-charcoal/20 mb-3"></i>
+                  <h3 className="font-serif text-lg text-deep-charcoal font-medium">Your Bag is Empty</h3>
+                  <p className="text-xs text-deep-charcoal/60 mt-1">Explore our latest atelier pieces to begin shopping.</p>
+                  <button
+                    onClick={onClose}
+                    className="mt-6 bg-berry-plum text-warm-ivory px-6 py-2.5 text-xs uppercase tracking-widest font-semibold rounded-sm"
+                  >
+                    Start Exploring
+                  </button>
+                </div>
+              ) : (
+                cart.map((item, idx) => (
+                  <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}`} className="flex gap-4 pb-4 border-b border-deep-charcoal/10 items-center">
+                    <img
+                      src={item.images[0]}
+                      alt={item.name}
+                      className="w-16 h-20 object-cover rounded-sm border border-deep-charcoal/10 flex-shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-serif text-sm font-semibold text-deep-charcoal line-clamp-1">
+                        {item.name}
+                      </h4>
+                      <p className="text-xs text-deep-charcoal/60 mt-0.5">
+                        Size: <strong>{item.selectedSize}</strong> &bull; {item.selectedColor}
+                      </p>
+                      <p className="text-xs font-semibold text-berry-plum mt-1">
+                        {formatNaira(item.price)}
+                      </p>
+
+                      <div className="flex items-center gap-2 mt-2">
+                        <button
+                          onClick={() => onUpdateQty(idx, -1)}
+                          className="w-6 h-6 border border-deep-charcoal/20 rounded-sm flex items-center justify-center text-xs text-deep-charcoal hover:bg-deep-charcoal/5"
+                        >
+                          -
+                        </button>
+                        <span className="text-xs font-bold text-deep-charcoal px-1">{item.quantity}</span>
+                        <button
+                          onClick={() => onUpdateQty(idx, 1)}
+                          className="w-6 h-6 border border-deep-charcoal/20 rounded-sm flex items-center justify-center text-xs text-deep-charcoal hover:bg-deep-charcoal/5"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="font-serif text-sm font-bold text-deep-charcoal">
+                        {formatNaira(item.price * item.quantity)}
+                      </p>
+                      <button
+                        onClick={() => onRemove(idx)}
+                        className="text-[11px] text-deep-charcoal/40 hover:text-berry-plum mt-2"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="p-5 border-t border-deep-charcoal/10 bg-warm-ivory/80 space-y-3">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    placeholder="PROMO CODE (e.g. MYRA10)"
+                    className="flex-1 bg-warm-ivory border border-deep-charcoal/20 px-3 py-2 text-xs uppercase tracking-wider rounded-sm focus:outline-none focus:border-berry-plum"
+                  />
+                  <button
+                    onClick={onApplyCoupon}
+                    className="bg-deep-charcoal text-warm-ivory px-4 py-2 text-xs uppercase tracking-wider font-semibold rounded-sm hover:bg-berry-plum transition-colors"
+                  >
+                    Apply
+                  </button>
+                </div>
+
+                <div className="space-y-1.5 pt-2 text-xs text-deep-charcoal/70">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-deep-charcoal">{formatNaira(cartSubtotal)}</span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-sage-green font-semibold">
+                      <span>Atelier Courtesy Discount</span>
+                      <span>-{formatNaira(discountAmount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span>Estimated Delivery</span>
+                    <span>Calculated at checkout</span>
+                  </div>
+                  <div className="flex justify-between text-base font-serif font-bold text-deep-charcoal pt-2 border-t border-deep-charcoal/10">
+                    <span>Total</span>
+                    <span className="text-berry-plum">{formatNaira(cartTotal)}</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={onProceedToCheckout}
+                  className="w-full bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory text-xs uppercase tracking-[0.18em] font-semibold py-4 rounded-sm shadow-md transition-colors text-center"
+                >
+                  Proceed To Checkout &bull; {formatNaira(cartTotal)}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // CHECKOUT PAGE COMPONENT
+    // =============================================================================
+    function CheckoutPage({
+      cart,
+      cartSubtotal,
+      discountAmount,
+      deliveryFee,
+      cartTotal,
+      selectedStateFee,
+      setSelectedStateFee,
+      onOrderComplete,
+      orderComplete,
+      onReturnToShop
+    }) {
+      const regions = window.MYRA_DELIVERY_CONFIG ? window.MYRA_DELIVERY_CONFIG.regions : [];
+      const [formData, setFormData] = useState({
+        fullName: "",
+        email: "",
+        phone: "",
+        address: "",
+        city: "",
+        stateIndex: 0,
+        paymentMethod: "paystack",
+        orderNotes: ""
+      });
+
+      const [isSubmitting, setIsSubmitting] = useState(false);
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+      };
+
+      const handleStateChange = (e) => {
+        const index = Number(e.target.value);
+        setFormData((prev) => ({ ...prev, stateIndex: index }));
+        if (regions[index]) setSelectedStateFee(regions[index]);
+      };
+
+      const handleSubmitOrder = (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+
+        setTimeout(() => {
+          setIsSubmitting(false);
+          const generatedOrder = {
+            orderId: "MW-" + Math.floor(100000 + Math.random() * 900000),
+            date: new Date().toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" }),
+            customer: formData,
+            items: cart,
+            subtotal: cartSubtotal,
+            deliveryFee: deliveryFee,
+            discount: discountAmount,
+            total: cartTotal,
+            paymentMethodName:
+              formData.paymentMethod === "paystack"
+                ? "Paystack (Secured Card / Bank Transfer / USSD)"
+                : formData.paymentMethod === "bank"
+                ? "Direct Nigerian Bank Transfer"
+                : "Pay on Delivery (Lagos State Only)"
+          };
+          onOrderComplete(generatedOrder);
+        }, 1200);
+      };
+
+      if (orderComplete) {
+        return (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
+            <div className="w-16 h-16 bg-sage-green/20 text-sage-green rounded-full flex items-center justify-center mx-auto mb-6">
+              <i className="fa-solid fa-check text-2xl"></i>
+            </div>
+
+            <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+              Order Successfully Placed
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-deep-charcoal mt-1 mb-3">
+              Thank You, {orderComplete.customer.fullName}
+            </h1>
+            <p className="text-sm text-deep-charcoal/70 max-w-lg mx-auto font-light">
+              Your order reference is <strong>#{orderComplete.orderId}</strong>. A confirmation receipt has been dispatched to <strong>{orderComplete.customer.email}</strong>.
+            </p>
+
+            <div className="bg-white border border-deep-charcoal/10 rounded-sm p-6 sm:p-8 text-left max-w-xl mx-auto my-8 shadow-sm space-y-4">
+              <div className="flex justify-between items-baseline border-b border-deep-charcoal/10 pb-3">
+                <div>
+                  <span className="text-xs text-deep-charcoal/50 uppercase">Order Date</span>
+                  <p className="text-sm font-semibold">{orderComplete.date}</p>
+                </div>
+                <div>
+                  <span className="text-xs text-deep-charcoal/50 uppercase">Payment Method</span>
+                  <p className="text-sm font-semibold text-berry-plum">{orderComplete.paymentMethodName}</p>
+                </div>
+              </div>
+
+              <div>
+                <span className="text-xs text-deep-charcoal/50 uppercase block mb-2">Delivery Destination</span>
+                <p className="text-sm font-medium text-deep-charcoal">{orderComplete.customer.address}, {orderComplete.customer.city}</p>
+                <p className="text-xs text-deep-charcoal/60">{orderComplete.customer.phone}</p>
+              </div>
+
+              <div className="pt-3 border-t border-deep-charcoal/10 flex justify-between font-serif text-lg font-bold text-deep-charcoal">
+                <span>Total Amount Paid</span>
+                <span className="text-berry-plum">{formatNaira(orderComplete.total)}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={onReturnToShop}
+                className="bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory px-8 py-3.5 text-xs uppercase tracking-widest font-semibold rounded-sm shadow-md"
+              >
+                Continue Shopping
+              </button>
+              <a
+                href="https://wa.me/2348000000000?text=Hello%20Myra%20Wears,%20I%20am%20inquirying%20about%20order"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-deep-charcoal/30 hover:border-berry-plum text-deep-charcoal hover:text-berry-plum px-8 py-3.5 text-xs uppercase tracking-widest font-medium rounded-sm flex items-center justify-center gap-2"
+              >
+                <i className="fa-brands fa-whatsapp text-sm text-green-600"></i>
+                <span>Chat With Concierge</span>
+              </a>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="border-b border-deep-charcoal/10 pb-6 mb-10">
+            <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+              Finalise Acquisition
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-deep-charcoal mt-1">
+              Boutique Checkout
+            </h1>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-7">
+              <form onSubmit={handleSubmitOrder} className="space-y-8">
+                <div>
+                  <h2 className="font-serif text-lg font-semibold text-deep-charcoal mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-berry-plum text-warm-ivory text-xs flex items-center justify-center">1</span>
+                    <span>Contact Details</span>
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="fullName"
+                        required
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Amina Bello"
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        Phone Number (Nigerian WhatsApp / Calls) *
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        required
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+234 801 234 5678"
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        Email Address (For Order Tracking &amp; Receipts) *
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="amina@example.com"
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-deep-charcoal/10">
+                  <h2 className="font-serif text-lg font-semibold text-deep-charcoal mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-berry-plum text-warm-ivory text-xs flex items-center justify-center">2</span>
+                    <span>Delivery Address in Nigeria</span>
+                  </h2>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        Select State / Delivery Region *
+                      </label>
+                      <select
+                        name="stateIndex"
+                        value={formData.stateIndex}
+                        onChange={handleStateChange}
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      >
+                        {regions.map((region, idx) => (
+                          <option key={idx} value={idx}>
+                            {region.state} — {formatNaira(region.fee)} ({region.time})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        Delivery Street Address *
+                      </label>
+                      <input
+                        type="text"
+                        name="address"
+                        required
+                        value={formData.address}
+                        onChange={handleInputChange}
+                        placeholder="Apartment, Street name, Estate / Landmark"
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                        City / Town *
+                      </label>
+                      <input
+                        type="text"
+                        name="city"
+                        required
+                        value={formData.city}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Lekki Phase 1, Ikeja, Garki"
+                        className="w-full bg-white border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-deep-charcoal/10">
+                  <h2 className="font-serif text-lg font-semibold text-deep-charcoal mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-full bg-berry-plum text-warm-ivory text-xs flex items-center justify-center">3</span>
+                    <span>Payment Architecture (Configured for Nigeria)</span>
+                  </h2>
+
+                  <div className="space-y-3">
+                    <label className={`block border p-4 rounded-sm cursor-pointer transition-all ${formData.paymentMethod === "paystack" ? "border-berry-plum bg-white shadow-sm" : "border-deep-charcoal/20 bg-warm-ivory"}`}>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="paystack"
+                            checked={formData.paymentMethod === "paystack"}
+                            onChange={handleInputChange}
+                            className="accent-berry-plum"
+                          />
+                          <div>
+                            <span className="text-xs font-bold uppercase tracking-wider text-deep-charcoal block">
+                              Online Payment (Debit Card / USSD / Bank Transfer)
+                            </span>
+                            <span className="text-[11px] text-deep-charcoal/60">
+                              Secured by Paystack / Flutterwave &bull; Instant receipt
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex gap-1 text-sm text-deep-charcoal/40">
+                          <i className="fa-brands fa-cc-visa"></i>
+                          <i className="fa-brands fa-cc-mastercard"></i>
+                        </div>
+                      </div>
+                    </label>
+
+                    <label className={`block border p-4 rounded-sm cursor-pointer transition-all ${formData.paymentMethod === "bank" ? "border-berry-plum bg-white shadow-sm" : "border-deep-charcoal/20 bg-warm-ivory"}`}>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="bank"
+                          checked={formData.paymentMethod === "bank"}
+                          onChange={handleInputChange}
+                          className="accent-berry-plum"
+                        />
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-deep-charcoal block">
+                            Direct Nigerian Bank Transfer
+                          </span>
+                          <span className="text-[11px] text-deep-charcoal/60">
+                            Transfer to Myra Wears Ltd. (Access Bank / GTBank)
+                          </span>
+                        </div>
+                      </div>
+                    </label>
+
+                    <label className={`block border p-4 rounded-sm cursor-pointer transition-all ${formData.paymentMethod === "pod" ? "border-berry-plum bg-white shadow-sm" : "border-deep-charcoal/20 bg-warm-ivory"}`}>
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="pod"
+                          checked={formData.paymentMethod === "pod"}
+                          onChange={handleInputChange}
+                          className="accent-berry-plum"
+                        />
+                        <div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-deep-charcoal block">
+                            Pay on Delivery (POS or Transfer upon Arrival)
+                          </span>
+                          <span className="text-[11px] text-deep-charcoal/60">
+                            Available for verified residential addresses within Lagos State
+                          </span>
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div className="mt-4 p-3.5 bg-sage-green/20 border border-sage-green/40 rounded-sm text-xs text-deep-charcoal/80 flex items-start gap-2.5">
+                    <i className="fa-solid fa-circle-info text-sage-green text-sm mt-0.5"></i>
+                    <div>
+                      <strong>Ready for Gateway Credentials:</strong> Live Paystack/Flutterwave API keys can be supplied directly in environment variables when deploying to production.
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting || cart.length === 0}
+                  className="w-full bg-berry-plum hover:bg-berry-plum/90 disabled:opacity-50 text-warm-ivory py-4 px-8 text-xs uppercase tracking-[0.2em] font-semibold rounded-sm shadow-md transition-colors flex items-center justify-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <span>Confirming Order...</span>
+                  ) : (
+                    <span>Place Order &bull; {formatNaira(cartTotal)}</span>
+                  )}
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="bg-white border border-deep-charcoal/10 rounded-sm p-6 space-y-6 sticky top-28 shadow-sm">
+                <h3 className="font-serif text-lg font-semibold text-deep-charcoal pb-3 border-b border-deep-charcoal/10">
+                  Order Summary ({cart.reduce((s, i) => s + i.quantity, 0)} Items)
+                </h3>
+
+                <div className="space-y-4 max-h-72 overflow-y-auto pr-1">
+                  {cart.map((item, idx) => (
+                    <div key={idx} className="flex gap-3 text-xs items-center">
+                      <img src={item.images[0]} alt="" className="w-12 h-16 object-cover rounded-sm border border-deep-charcoal/10 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-serif font-semibold text-deep-charcoal line-clamp-1">{item.name}</p>
+                        <p className="text-deep-charcoal/50 text-[11px]">Qty: {item.quantity} &bull; {item.selectedSize}</p>
+                      </div>
+                      <span className="font-semibold text-deep-charcoal">{formatNaira(item.price * item.quantity)}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-2 pt-4 border-t border-deep-charcoal/10 text-xs">
+                  <div className="flex justify-between text-deep-charcoal/70">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-deep-charcoal">{formatNaira(cartSubtotal)}</span>
+                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-sage-green font-semibold">
+                      <span>Discount</span>
+                      <span>-{formatNaira(discountAmount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-deep-charcoal/70">
+                    <span>Delivery ({selectedStateFee.state.split("(")[0]})</span>
+                    <span className="font-semibold text-deep-charcoal">
+                      {deliveryFee === 0 ? "FREE" : formatNaira(deliveryFee)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-base font-serif font-bold text-deep-charcoal pt-3 border-t border-deep-charcoal/10">
+                    <span>Grand Total</span>
+                    <span className="text-berry-plum">{formatNaira(cartTotal)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 text-[11px] text-deep-charcoal/50 space-y-1">
+                  <p>&bull; 30-Day complimentary return policy in Lagos</p>
+                  <p>&bull; Tracked delivery notification sent via SMS &amp; Email</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // ABOUT US PAGE COMPONENT
+    // =============================================================================
+    function AboutPage({ onShopNow }) {
+      return (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+          <div className="text-center space-y-4">
+            <span className="text-[11px] uppercase tracking-[0.3em] text-berry-plum font-semibold">
+              About Myra Wears
+            </span>
+            <h1 className="font-serif text-4xl sm:text-5xl text-deep-charcoal font-semibold">
+              Style That Speaks. Confidence That Stays.
+            </h1>
+            <p className="text-base text-deep-charcoal/70 font-light max-w-2xl mx-auto leading-relaxed">
+              Crafting contemporary silhouettes for the sophisticated cosmopolitan woman across Africa and the diaspora.
+            </p>
+          </div>
+
+          <div className="aspect-[16/9] rounded-sm overflow-hidden shadow-lg border border-deep-charcoal/10">
+            <img
+              src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85"
+              alt="Myra Wears Atelier Studio"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm text-deep-charcoal/80 leading-relaxed font-light">
+            <div className="space-y-4">
+              <h2 className="font-serif text-xl font-semibold text-deep-charcoal">The Philosophy</h2>
+              <p>
+                Myra Wears was conceived out of a desire for fashion that refuses to compromise between uncompromising luxury and day-to-day comfort. Based in the pulsating cultural capital of Lagos, we craft pieces that honor the dynamic lives of modern women.
+              </p>
+              <p>
+                Every seam, drape, and stitch is calculated to move with poise — from executive boardrooms and diplomacy dinners to vibrant weekend gatherings and seaside getaways.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="font-serif text-xl font-semibold text-deep-charcoal">Conscious Craftsmanship</h2>
+              <p>
+                We produce in small, deliberate batches to minimize textile waste and ensure that every garment undergoes strict quality control. Our silks, washed linens, and fine crepes are sourced responsibly and colored using low-impact, skin-friendly dyes.
+              </p>
+              <p>
+                By empowering a team of master Nigerian pattern cutters and tailors, we keep artisanal heritage thriving while meeting global contemporary fashion standards.
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center pt-6">
+            <button
+              onClick={onShopNow}
+              className="bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory px-8 py-4 text-xs uppercase tracking-[0.18em] font-semibold transition-all rounded-sm shadow-md"
+            >
+              Explore Our Garments
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // CONTACT & CONCIERGE PAGE COMPONENT
+    // =============================================================================
+    function ContactPage({ showToast }) {
+      const [sent, setSent] = useState(false);
+
+      return (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center space-y-3 mb-12">
+            <span className="text-[11px] uppercase tracking-[0.25em] text-berry-plum font-semibold">
+              Customer Care &bull; Lagos Atelier
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-deep-charcoal font-semibold">
+              We Would Love to Hear From You
+            </h1>
+            <p className="text-sm text-deep-charcoal/70 font-light max-w-md mx-auto">
+              Have an inquiry about sizing, bespoke orders, or delivery schedules? Our fashion concierge is available to assist you.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div className="space-y-6">
+              <div className="p-6 bg-white border border-deep-charcoal/10 rounded-sm space-y-4">
+                <h3 className="font-serif text-base font-semibold text-deep-charcoal">Atelier &amp; Showroom</h3>
+                <p className="text-xs text-deep-charcoal/70 leading-relaxed">
+                  Plot 14B, Victoria Island Boulevard, <br />
+                  Lagos State, Nigeria
+                </p>
+                <p className="text-xs text-deep-charcoal/60">
+                  Hours: Monday – Saturday: 10:00 AM – 7:00 PM WAT
+                </p>
+              </div>
+
+              <div className="p-6 bg-white border border-deep-charcoal/10 rounded-sm space-y-3">
+                <h3 className="font-serif text-base font-semibold text-deep-charcoal">Direct Lines</h3>
+                <p className="text-xs text-deep-charcoal/80 flex items-center gap-2">
+                  <i className="fa-solid fa-phone text-berry-plum"></i> +234 (0) 809 555 MYRA
+                </p>
+                <p className="text-xs text-deep-charcoal/80 flex items-center gap-2">
+                  <i className="fa-brands fa-whatsapp text-green-600"></i> +234 (0) 812 345 6789 (WhatsApp Concierge)
+                </p>
+                <p className="text-xs text-deep-charcoal/80 flex items-center gap-2">
+                  <i className="fa-solid fa-envelope text-berry-plum"></i> concierge@myrawears.com
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-white border border-deep-charcoal/10 rounded-sm p-6 sm:p-8">
+              {sent ? (
+                <div className="text-center py-12 space-y-3">
+                  <i className="fa-solid fa-circle-check text-4xl text-sage-green"></i>
+                  <h3 className="font-serif text-xl font-semibold">Message Received</h3>
+                  <p className="text-xs text-deep-charcoal/70">
+                    Thank you for reaching out. A client concierge will reply to you within 2 hours.
+                  </p>
+                </div>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setSent(true);
+                    showToast("Message sent to Myra Wears concierge!");
+                  }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                      Your Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Dr. Ngozi Adeleke"
+                      className="w-full bg-warm-ivory/50 border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="ngozi@example.com"
+                      className="w-full bg-warm-ivory/50 border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider font-semibold text-deep-charcoal/80 mb-1">
+                      Message / Inquiry *
+                    </label>
+                    <textarea
+                      rows="4"
+                      required
+                      placeholder="Tell us about sizing questions, bespoke fitting, or delivery instructions..."
+                      className="w-full bg-warm-ivory/50 border border-deep-charcoal/20 px-3.5 py-2.5 text-xs rounded-sm focus:outline-none focus:border-berry-plum"
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-berry-plum hover:bg-berry-plum/90 text-warm-ivory py-3 text-xs uppercase tracking-widest font-semibold rounded-sm transition-colors"
+                  >
+                    Send Message
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =============================================================================
+    // FOOTER COMPONENT
+    // =============================================================================
+    function Footer({ onNavigate }) {
+      return (
+        <footer className="bg-deep-charcoal text-warm-ivory pt-16 pb-8 border-t border-deep-charcoal">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-warm-ivory/10">
+              
+              <div className="lg:col-span-2 space-y-4">
+                <span className="font-serif text-2xl tracking-[0.2em] uppercase font-bold text-warm-ivory block">
+                  MYRA WEARS
+                </span>
+                <p className="text-xs text-warm-ivory/70 max-w-sm leading-relaxed font-light">
+                  A contemporary fashion atelier creating elevated, confident silhouettes for cosmopolitan women. Designed with intention and tailored in Lagos, Nigeria.
+                </p>
+                <div className="flex gap-4 pt-2">
+                  <a href="#" className="w-8 h-8 rounded-full bg-warm-ivory/10 hover:bg-dusty-rose hover:text-deep-charcoal flex items-center justify-center text-xs transition-colors" aria-label="Instagram">
+                    <i className="fa-brands fa-instagram"></i>
+                  </a>
+                  <a href="#" className="w-8 h-8 rounded-full bg-warm-ivory/10 hover:bg-dusty-rose hover:text-deep-charcoal flex items-center justify-center text-xs transition-colors" aria-label="TikTok">
+                    <i className="fa-brands fa-tiktok"></i>
+                  </a>
+                  <a href="#" className="w-8 h-8 rounded-full bg-warm-ivory/10 hover:bg-dusty-rose hover:text-deep-charcoal flex items-center justify-center text-xs transition-colors" aria-label="WhatsApp">
+                    <i className="fa-brands fa-whatsapp"></i>
+                  </a>
+                  <a href="#" className="w-8 h-8 rounded-full bg-warm-ivory/10 hover:bg-dusty-rose hover:text-deep-charcoal flex items-center justify-center text-xs transition-colors" aria-label="Pinterest">
+                    <i className="fa-brands fa-pinterest"></i>
+                  </a>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-serif text-sm font-semibold text-warm-ivory uppercase tracking-wider mb-4">
+                  Explore Collections
+                </h4>
+                <ul className="space-y-2 text-xs text-warm-ivory/70">
+                  <li><button onClick={() => onNavigate("shop")} className="hover:text-dusty-rose transition-colors">Dresses &amp; Gowns</button></li>
+                  <li><button onClick={() => onNavigate("shop")} className="hover:text-dusty-rose transition-colors">Tailored Trousers</button></li>
+                  <li><button onClick={() => onNavigate("shop")} className="hover:text-dusty-rose transition-colors">Two-Piece Co-ords</button></li>
+                  <li><button onClick={() => onNavigate("shop")} className="hover:text-dusty-rose transition-colors">Organza &amp; Silk Tops</button></li>
+                  <li><button onClick={() => onNavigate("shop")} className="hover:text-dusty-rose transition-colors">Artisanal Accents</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-serif text-sm font-semibold text-warm-ivory uppercase tracking-wider mb-4">
+                  Client Concierge
+                </h4>
+                <ul className="space-y-2 text-xs text-warm-ivory/70">
+                  <li><button onClick={() => onNavigate("about")} className="hover:text-dusty-rose transition-colors">About Our Atelier</button></li>
+                  <li><button onClick={() => onNavigate("contact")} className="hover:text-dusty-rose transition-colors">Size &amp; Fit Advisory</button></li>
+                  <li><button onClick={() => onNavigate("contact")} className="hover:text-dusty-rose transition-colors">Nationwide Shipping Rates</button></li>
+                  <li><button onClick={() => onNavigate("contact")} className="hover:text-dusty-rose transition-colors">Complimentary Exchanges</button></li>
+                  <li><button onClick={() => onNavigate("contact")} className="hover:text-dusty-rose transition-colors">Custom Bespoke Orders</button></li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-serif text-sm font-semibold text-warm-ivory uppercase tracking-wider mb-4">
+                  Boutique Location
+                </h4>
+                <div className="space-y-2 text-xs text-warm-ivory/70">
+                  <p>Plot 14B, Victoria Island, Lagos State</p>
+                  <p>concierge@myrawears.com</p>
+                  <p>+234 (0) 809 555 MYRA</p>
+                  <div className="pt-2">
+                    <span className="text-[10px] uppercase tracking-wider bg-warm-ivory/10 px-2 py-1 rounded-sm text-dusty-rose font-semibold block">
+                      DHL Express International Dispatch
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-[11px] text-warm-ivory/50 gap-4">
+              <p>&copy; {new Date().getFullYear()} MYRA WEARS LTD. All Rights Reserved. Crafted with Poise.</p>
+              <div className="flex items-center gap-3">
+                <span>Secured Checkout:</span>
+                <span className="text-warm-ivory/80 font-bold">Paystack</span>
+                <span>&bull;</span>
+                <span className="text-warm-ivory/80 font-bold">Flutterwave</span>
+                <span>&bull;</span>
+                <span className="text-warm-ivory/80 font-bold">Bank Transfer</span>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+    }
+
+    // Mount React 18 Application
+    const rootElement = document.getElementById("root");
+    if (rootElement) {
+      const root = ReactDOM.createRoot(rootElement);
+      root.render(<MyraWearsApp />);
+    }
+  </script>
+</body>
+</html>
